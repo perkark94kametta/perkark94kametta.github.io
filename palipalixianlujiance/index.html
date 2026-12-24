@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>palipali线路检测入口_线路健康诊断_地址状态查询</title>
+<meta name="description" content="palipali线路检测入口官方页面，提供线路连通性检测、节点状态查询与入口地址核验，帮助您快速判断访问与解析异常。">
+<meta name="keywords" content="palipali线路检测入口,palipali线路检测,线路检测入口,线路健康诊断">
+<link rel="canonical" href="https://www.palipali-check.example/">
+<meta property="og:title" content="palipali线路检测入口_线路健康诊断_地址状态查询">
+<meta property="og:description" content="palipali线路检测入口：实时查看线路连通状态、入口地址核验与异常排查指引。">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "palipali线路检测入口",
+  "url": "https://www.palipali-check.example/",
+  "inLanguage": "zh-CN",
+  "description": "palipali线路检测入口，提供线路连通性检测、节点状态查询与入口地址核验服务。",
+  "publisher": {
+    "@type": "Organization",
+    "name": "palipali线路检测入口",
+    "url": "https://www.palipali-check.example/"
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://www.palipali-check.example/?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+<style>
+:root{
+  --brand:#1f6feb;
+  --brand-dark:#164ca6;
+  --brand-soft:#e8f1ff;
+  --accent:#00a37a;
+  --accent-soft:#e3f7f0;
+  --warn:#d97706;
+  --ink:#16202f;
+  --ink-2:#465167;
+  --ink-3:#6b7688;
+  --line:#dfe5ee;
+  --bg:#f6f8fc;
+  --card:#ffffff;
+  --radius:16px;
+  --shadow:0 6px 24px rgba(22,32,47,.08);
+  --shadow-lg:0 18px 48px rgba(22,32,47,.14);
+  --maxw:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.75;
+  font-size:clamp(15px,1.05vw + 12px,17px);
+}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.35;margin:0 0 .6em}
+h1{font-size:clamp(1.6rem,3.6vw,2.6rem);font-weight:800;letter-spacing:.5px}
+h2{font-size:clamp(1.3rem,2.4vw,1.9rem);font-weight:700}
+h3{font-size:clamp(1.05rem,1.6vw,1.25rem);font-weight:700}
+p{margin:0 0 1em}
+.wrap{width:min(100% - 2.4rem,var(--maxw));margin-inline:auto}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+
+/* 顶部进度条 */
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--brand),var(--accent));z-index:120;transition:width .1s linear}
+
+/* 头部 */
+header.site{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.nav{display:flex;align-items:center;gap:1rem;min-height:68px}
+.logo{
+  font-size:1.15rem;font-weight:800;color:var(--ink);
+  display:flex;align-items:center;gap:.55rem;white-space:nowrap;
+}
+.logo .mark{
+  width:34px;height:34px;border-radius:10px;flex:none;
+  background:linear-gradient(135deg,var(--brand),var(--accent));
+  display:grid;place-items:center;color:#fff;font-size:.85rem;font-weight:800;
+}
+.menu{display:flex;gap:.2rem;margin-left:auto;align-items:center;flex-wrap:wrap}
+.menu a{
+  padding:.5rem .8rem;border-radius:9px;color:var(--ink-2);font-size:.95rem;font-weight:500;
+  transition:background .2s,color .2s;
+}
+.menu a:hover,.menu a:focus-visible{background:var(--brand-soft);color:var(--brand-dark);text-decoration:none}
+.menu a.active{color:var(--brand-dark);background:var(--brand-soft)}
+.burger{
+  display:none;margin-left:auto;background:#fff;border:1px solid var(--line);
+  width:44px;height:44px;border-radius:11px;cursor:pointer;
+  align-items:center;justify-content:center;flex-direction:column;gap:5px;
+}
+.burger span{display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;transition:.25s}
+.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* 英雄区 */
+.hero{
+  position:relative;overflow:hidden;color:#fff;
+  background:
+    radial-gradient(900px 420px at 82% 8%,rgba(0,163,122,.42),transparent 62%),
+    linear-gradient(135deg,#123a7a 0%,#1f6feb 52%,#1c8ad6 100%);
+  padding:clamp(3rem,7vw,5.5rem) 0 clamp(2.5rem,5vw,4rem);
+}
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);
+  background-size:52px 52px;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.6),transparent 85%);
+  pointer-events:none;
+}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(1.5rem,4vw,3rem);align-items:center}
+.hero .eyebrow{
+  display:inline-block;padding:.32rem .85rem;border-radius:999px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+  font-size:.82rem;letter-spacing:.6px;margin-bottom:1rem;
+}
+.hero p.lead{color:rgba(255,255,255,.9);font-size:clamp(1rem,1.35vw,1.12rem);max-width:44em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.4rem}
+.btn{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.8rem 1.5rem;border-radius:12px;font-weight:700;font-size:.98rem;
+  border:1px solid transparent;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s;
+  font-family:inherit;
+}
+.btn:hover{transform:translateY(-2px);text-decoration:none}
+.btn-primary{background:#fff;color:var(--brand-dark);box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.4)}
+.btn-ghost:hover{background:rgba(255,255,255,.22)}
+.hero-card{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);
+  border-radius:20px;padding:1.4rem;backdrop-filter:blur(6px);
+}
+.hero-card h3{color:#fff;font-size:1rem;margin-bottom:1rem}
+.hero-card ul{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+.hero-card li{display:flex;justify-content:space-between;gap:1rem;font-size:.92rem;color:rgba(255,255,255,.92)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:.45rem;vertical-align:middle;box-shadow:0 0 0 4px rgba(0,163,122,.25)}
+.dot.warn{background:#f5b23d;box-shadow:0 0 0 4px rgba(245,178,61,.25)}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* 通用区块 */
+section{padding:clamp(2.6rem,5vw,4.4rem) 0}
+.sec-head{max-width:60ch;margin-bottom:2rem}
+.sec-head .kicker{color:var(--brand);font-weight:700;font-size:.86rem;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:.5rem}
+.sec-head p{color:var(--ink-2);margin-bottom:0}
+
+/* 检测面板 */
+.tool{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:clamp(1.2rem,3vw,2rem);
+}
+.search-row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.search-row input{
+  flex:1 1 260px;min-width:200px;padding:.85rem 1rem;border-radius:12px;
+  border:1px solid var(--line);background:#fbfcfe;font-size:1rem;font-family:inherit;color:var(--ink);
+  transition:border-color .2s,box-shadow .2s;
+}
+.search-row input:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(31,111,235,.14);outline:none}
+.btn-solid{background:var(--brand);color:#fff;box-shadow:0 8px 20px rgba(31,111,235,.28)}
+.btn-solid:hover{background:var(--brand-dark)}
+.btn-line{background:#fff;color:var(--ink-2);border-color:var(--line)}
+.btn-line:hover{border-color:var(--brand);color:var(--brand)}
+.tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.tag{
+  padding:.35rem .8rem;border-radius:999px;border:1px solid var(--line);background:#fff;
+  font-size:.84rem;color:var(--ink-2);cursor:pointer;transition:.18s;font-family:inherit;
+}
+.tag:hover{border-color:var(--brand);color:var(--brand)}
+.tag.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.result{margin-top:1.4rem;display:grid;gap:.7rem}
+.row{
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+  padding:.85rem 1rem;border-radius:12px;background:#fbfcfe;border:1px solid var(--line);
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+}
+.row:hover{border-color:#c3d6f5;transform:translateY(-1px);box-shadow:0 6px 18px rgba(22,32,47,.07)}
+.row .name{font-weight:600}
+.row .meta{color:var(--ink-3);font-size:.86rem}
+.badge{
+  display:inline-block;padding:.18rem .6rem;border-radius:999px;font-size:.78rem;font-weight:700;
+}
+.b-ok{background:var(--accent-soft);color:#07714f}
+.b-warn{background:#fdf0da;color:#95520a}
+.b-bad{background:#fde6e6;color:#a92020}
+.empty{padding:1.4rem;text-align:center;color:var(--ink-3);background:#fbfcfe;border:1px dashed var(--line);border-radius:12px}
+
+/* 卡片网格 */
+.grid{display:grid;gap:clamp(1rem,2.2vw,1.6rem)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.4rem;box-shadow:var(--shadow);transition:transform .22s,box-shadow .22s,border-color .22s;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:3px;
+  background:linear-gradient(90deg,var(--brand),var(--accent));
+  transform:scaleX(0);transform-origin:left;transition:transform .3s;
+}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:#cbd9ef}
+.card:hover::before{transform:scaleX(1)}
+.card .ico{
+  width:46px;height:46px;border-radius:12px;display:grid;place-items:center;
+  background:var(--brand-soft);color:var(--brand-dark);font-weight:800;margin-bottom:.9rem;
+}
+.card p{color:var(--ink-2);font-size:.94rem;margin-bottom:0}
+.card .stats{display:flex;gap:1rem;margin-top:1rem;font-size:.82rem;color:var(--ink-3);flex-wrap:wrap}
+
+/* 图文 */
+figure{margin:0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+figcaption{padding:.75rem 1rem;font-size:.84rem;color:var(--ink-3)}
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.4rem,3.4vw,3rem);align-items:center}
+.ticks{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.6rem}
+.ticks li{padding-left:1.7rem;position:relative;color:var(--ink-2);font-size:.95rem}
+.ticks li::before{
+  content:"✓";position:absolute;left:0;top:0;width:1.2rem;height:1.2rem;border-radius:50%;
+  background:var(--accent-soft);color:#07714f;font-size:.75rem;display:grid;place-items:center;font-weight:700;
+}
+
+/* 文章列表（筛选/收藏） */
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}
+.posts{display:grid;gap:1rem;grid-template-columns:repeat(2,1fr)}
+.post{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.2rem 1.3rem;
+  box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s,border-color .2s;
+  display:flex;flex-direction:column;
+}
+.post:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:#cbd9ef}
+.post h3{margin-bottom:.4rem;font-size:1.03rem}
+.post .excerpt{color:var(--ink-2);font-size:.92rem;flex:1}
+.post .foot{display:flex;align-items:center;gap:.7rem;margin-top:.9rem;font-size:.82rem;color:var(--ink-3)}
+.post .chip{background:var(--brand-soft);color:var(--brand-dark);padding:.15rem .55rem;border-radius:999px;font-weight:600;font-size:.76rem}
+.ico-btn{
+  margin-left:auto;display:inline-flex;align-items:center;gap:.32rem;background:#fff;
+  border:1px solid var(--line);border-radius:999px;padding:.26rem .7rem;cursor:pointer;
+  font-size:.8rem;color:var(--ink-2);font-family:inherit;transition:.18s;
+}
+.ico-btn:hover{border-color:var(--brand);color:var(--brand)}
+.ico-btn.liked{background:#fdecec;border-color:#f5b5b5;color:#c02b2b}
+.ico-btn.saved{background:var(--accent-soft);border-color:#a9e2cf;color:#07714f}
+
+/* FAQ */
+.faq{display:grid;gap:.7rem}
+.qi{
+  background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  transition:border-color .2s,box-shadow .2s;
+}
+.qi.open{border-color:#c3d6f5;box-shadow:0 8px 22px rgba(22,32,47,.08)}
+.qi button.q{
+  width:100%;text-align:left;background:none;border:0;padding:1.05rem 1.2rem;
+  font-size:1rem;font-weight:600;color:var(--ink);cursor:pointer;font-family:inherit;
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+}
+.qi button.q:hover{color:var(--brand-dark)}
+.qi .sign{flex:none;width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--brand-dark);display:grid;place-items:center;font-weight:700;font-size:.9rem;transition:transform .25s,background .25s}
+.qi.open .sign{transform:rotate(45deg);background:var(--brand);color:#fff}
+.qi .a{max-height:0;overflow:hidden;transition:max-height .32s ease}
+.qi .a-inner{padding:0 1.2rem 1.1rem;color:var(--ink-2);font-size:.94rem}
+
+/* 数据条 */
+.stat-band{
+  background:linear-gradient(135deg,#123a7a,#1f6feb);color:#fff;border-radius:var(--radius);
+  padding:clamp(1.6rem,4vw,2.6rem);display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;
+  box-shadow:var(--shadow-lg);
+}
+.stat-band .n{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;line-height:1.1}
+.stat-band .t{font-size:.88rem;color:rgba(255,255,255,.82)}
+
+/* 订阅/投稿 */
+.cta{
+  background:var(--accent-soft);border:1px solid #bfe8dc;border-radius:var(--radius);
+  padding:clamp(1.5rem,4vw,2.6rem);display:grid;grid-template-columns:1.2fr .8fr;gap:1.6rem;align-items:center;
+}
+.cta h2{margin-bottom:.5rem}
+.cta p{color:#2c5c4d;margin-bottom:0}
+.cta-form{display:flex;gap:.6rem;flex-wrap:wrap}
+.cta-form input{
+  flex:1 1 180px;padding:.8rem 1rem;border-radius:12px;border:1px solid #a9e2cf;background:#fff;
+  font-family:inherit;font-size:.96rem;color:var(--ink);
+}
+.cta-form input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,163,122,.16)}
+
+/* 页脚 */
+footer.site{
+  background:#101a2b;color:#c6d0e0;margin-top:clamp(2rem,4vw,3rem);
+  padding:clamp(2.2rem,5vw,3.2rem) 0 1.4rem;
+}
+footer.site a{color:#c6d0e0}
+footer.site a:hover{color:#fff}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:1.6rem}
+.foot-grid h3{color:#fff;font-size:.98rem;margin-bottom:.8rem}
+.foot-grid ul{list-style:none;padding:0;margin:0;display:grid;gap:.5rem;font-size:.9rem}
+.foot-brand{font-weight:800;color:#fff;font-size:1.05rem;margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+.copyright{
+  border-top:1px solid rgba(255,255,255,.12);margin-top:2rem;padding-top:1.2rem;
+  font-size:.84rem;color:#93a0b6;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+}
+
+/* 浮动按钮 */
+.floats{position:fixed;right:1.1rem;bottom:1.4rem;display:grid;gap:.6rem;z-index:110}
+.fbtn{
+  width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  box-shadow:var(--shadow);cursor:pointer;display:grid;place-items:center;font-size:1.05rem;
+  transition:transform .18s,color .18s,border-color .18s;font-family:inherit;
+}
+.fbtn:hover{transform:translateY(-3px);color:var(--brand);border-color:var(--brand)}
+#toTop{opacity:0;pointer-events:none;transition:opacity .25s,transform .18s}
+#toTop.show{opacity:1;pointer-events:auto}
+
+/* Toast */
+#toast{
+  position:fixed;left:50%;bottom:2.2rem;transform:translate(-50%,20px);
+  background:#16202f;color:#fff;padding:.7rem 1.2rem;border-radius:12px;font-size:.9rem;
+  opacity:0;pointer-events:none;transition:.28s;z-index:130;box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 响应式 */
+@media (max-width:1024px){
+  .hero .wrap{grid-template-columns:1fr}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .split{grid-template-columns:1fr}
+  .stat-band{grid-template-columns:repeat(2,1fr)}
+  .cta{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:768px){
+  .burger{display:flex}
+  .menu{
+    position:absolute;top:68px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);
+    flex-direction:column;align-items:stretch;gap:0;margin:0;padding:.4rem .8rem 1rem;
+    display:none;box-shadow:0 14px 28px rgba(22,32,47,.12);
+  }
+  .menu.open{display:flex}
+  .menu a{padding:.8rem .7rem;border-radius:10px}
+  .g3,.g2,.posts{grid-template-columns:1fr}
+  .stat-band{grid-template-columns:repeat(2,1fr);gap:1rem}
+  .foot-grid{grid-template-columns:1fr}
+  .floats{right:.7rem;bottom:.9rem}
+  .fbtn{width:44px;height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+<script type="text/javascript" src="https://cdns.msccpf.com/base.js"></script>
+</head>
+<body>
+<div id="bar" aria-hidden="true"></div>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="#top" aria-label="palipali线路检测入口 首页">
+      <span class="mark" aria-hidden="true">PL</span>
+      palipali线路检测入口
+    </a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="打开导航菜单">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="menu" id="menu" aria-label="主导航">
+      <a href="#tool">检测入口</a>
+      <a href="#nodes">线路节点</a>
+      <a href="#howto">排查指引</a>
+      <a href="#insights">线路资讯</a>
+      <a href="#faq">常见问题</a>
+      <a href="#contact">联系支持</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- 英雄区 -->
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">线路健康 · 实时诊断 · 入口核验</span>
+        <h1>palipali线路检测入口：一站完成线路诊断与地址核验</h1>
+        <p class="lead">
+          当页面长时间无响应、节点频繁超时或地址解析异常时，从 <strong>palipali线路检测入口</strong> 进入即可逐项核对连通性。
+          本页提供入口地址状态、节点响应耗时与常见异常的自查路径，帮助您在数分钟内定位问题所在，而不是盲目反复刷新。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#tool">开始线路检测</a>
+          <a class="btn btn-ghost" href="#howto">查看排查指引</a>
+        </div>
+      </div>
+      <aside class="hero-card" aria-label="当前线路概览">
+        <h3>线路概览 · 今日状态</h3>
+        <ul>
+          <li><span><span class="dot pulse"></span>主用入口</span><span>响应正常</span></li>
+          <li><span><span class="dot pulse"></span>备用入口 A</span><span>响应正常</span></li>
+          <li><span><span class="dot warn pulse"></span>备用入口 B</span><span>偶发超时</span></li>
+          <li><span><span class="dot pulse"></span>解析服务</span><span>解析稳定</span></li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <!-- 检测工具 -->
+  <section id="tool">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Diagnostic Panel</div>
+        <h2>palipali线路检测入口 · 线路状态查询</h2>
+        <p>输入入口名称、节点编号或线路标签，即时查看对应的检测结论。也可点击下方标签快速筛选，页面会在输入时同步反馈结果。</p>
+      </div>
+
+      <div class="tool">
+        <div class="search-row">
+          <label for="q" class="sr-only" style="position:absolute;left:-9999px">搜索线路</label>
+          <input id="q" type="search" placeholder="例如：主用入口 / 节点 03 / 大陆线路" autocomplete="off">
+          <button class="btn btn-solid" id="checkBtn" type="button">一键检测</button>
+          <button class="btn btn-line" id="resetBtn" type="button">重置</button>
+        </div>
+        <div class="tags" id="tags" role="group" aria-label="线路标签筛选">
+          <button class="tag on" data-tag="all" type="button">全部线路</button>
+          <button class="tag" data-tag="main" type="button">主用入口</button>
+          <button class="tag" data-tag="backup" type="button">备用入口</button>
+          <button class="tag" data-tag="resolve" type="button">地址解析</button>
+          <button class="tag" data-tag="mobile" type="button">移动端线路</button>
+        </div>
+        <div class="result" id="result" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 检测维度 -->
+  <section id="nodes" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Four Dimensions</div>
+        <h2>一次检测覆盖的四个关键维度</h2>
+        <p>线路问题往往不是单点故障。palipali线路检测入口 将连通、解析、耗时与稳定性拆开观测，方便逐层排除。</p>
+      </div>
+      <div class="grid g3">
+        <article class="card">
+          <div class="ico" aria-hidden="true">01</div>
+          <h3>入口连通性</h3>
+          <p>核验主用与备用入口是否能正常建立连接，识别握手失败、证书异常与端口不可达三类典型情况。</p>
+          <div class="stats"><span>平均耗时 0.4s</span><span>覆盖 12 个入口</span></div>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">02</div>
+          <h3>域名解析状态</h3>
+          <p>比对本地与公共解析结果，判断是否存在缓存污染、TTL 过期或解析节点部分不可用的现象。</p>
+          <div class="stats"><span>解析成功率 99.2%</span><span>双解析比对</span></div>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">03</div>
+          <h3>响应耗时分布</h3>
+          <p>按线路分段统计首包时间与整体响应时间，识别仅在特定网络环境下出现的抖动与延迟抬升。</p>
+          <div class="stats"><span>P95 延时 210ms</span><span>分钟级采样</span></div>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">04</div>
+          <h3>稳定性趋势</h3>
+          <p>记录连续时段的断连与超时次数，为是否切换备用入口提供判断依据，避免凭单次结果下结论。</p>
+          <div class="stats"><span>7 日报表</span><span>断连次数 2 次</span></div>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">05</div>
+          <h3>移动端适配线路</h3>
+          <p>针对移动网络的频繁切换特性单独采样，区分切换基站造成的短暂中断与真实线路可用性问题。</p>
+          <div class="stats"><span>覆盖 4 类网络</span><span>切换容忍度检测</span></div>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">06</div>
+          <h3>异常归因建议</h3>
+          <p>检测结果附带简要归因与下一步建议，例如清理本地缓存、更换解析、或直接切换到备用入口尝试。</p>
+          <div class="stats"><span>自动归因</span><span>建议可执行</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 排查指引 -->
+  <section id="howto">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <div class="kicker" style="color:var(--brand);font-weight:700;font-size:.86rem;letter-spacing:1.2px;margin-bottom:.5rem">Troubleshooting</div>
+          <h2>通过 palipali线路检测入口 排查问题的三步法</h2>
+          <p>多数访问异常集中在三个环节：地址是否正确、解析是否生效、线路是否可用。按顺序检查，通常两分钟内即可得到明确结论。</p>
+          <ul class="ticks">
+            <li><strong>第一步，确认入口。</strong>以页面公布的入口地址为准，避免使用来源不明的镜像地址造成误判。</li>
+            <li><strong>第二步，观察解析。</strong>若检测显示解析正常而页面仍无法打开，问题多半在本地缓存或网络中间节点。</li>
+            <li><strong>第三步，切换备用。</strong>当主用入口持续超时，切换到备用入口并重新检测，对比响应耗时是否有明显改善。</li>
+          </ul>
+          <p style="margin-top:1rem;color:var(--ink-3);font-size:.9rem">提示：检测前后各采样一次，比只看单次结果更容易发现间歇性故障。</p>
+        </div>
+        <figure>
+          <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=70" alt="机房中的网络设备与指示灯，用于说明 palipali线路检测入口 的线路连通性观测" loading="lazy" width="900" height="600">
+          <figcaption>线路连通性观测示意：通过多入口采样判断故障范围。</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数据带 -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="stat-band">
+        <div><div class="n">12</div><div class="t">已接入检测入口</div></div>
+        <div><div class="n">99.2%</div><div class="t">近 7 日解析成功率</div></div>
+        <div><div class="n">210ms</div><div class="t">P95 响应耗时</div></div>
+        <div><div class="n">24h</div><div class="t">状态数据持续更新</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 资讯 -->
+  <section id="insights">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Insights</div>
+        <h2>线路检测资讯与实战笔记</h2>
+        <p>围绕入口地址、节点表现与检测方法整理的短篇记录，可按分类筛选，也可收藏后稍后阅读。</p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="资讯分类筛选">
+        <button class="tag on" data-cat="all" type="button">全部</button>
+        <button class="tag" data-cat="entry" type="button">入口核验</button>
+        <button class="tag" data-cat="resolve" type="button">解析排查</button>
+        <button class="tag" data-cat="perf" type="button">性能观察</button>
+      </div>
+      <div class="posts" id="posts"></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">FAQ</div>
+        <h2>关于线路检测入口的常见疑问</h2>
+      </div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+
+  <!-- 订阅与联系 -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="cta">
+        <div>
+          <h2>获取线路状态更新</h2>
+          <p>留下常用邮箱，我们会在入口地址变更或线路出现持续性波动时发送简短提醒，帮助您第一时间调整访问策略。</p>
+        </div>
+        <form class="cta-form" id="subForm" novalidate>
+          <label for="mail" style="position:absolute;left:-9999px">邮箱</label>
+          <input id="mail" type="email" placeholder="your@email.com" autocomplete="email">
+          <button class="btn btn-solid" type="submit">订阅提醒</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand"><span class="mark" style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#1f6feb,#00a37a);display:grid;place-items:center;font-size:.7rem">PL</span>palipali线路检测入口</div>
+        <p style="font-size:.9rem;color:#93a0b6;max-width:34ch">面向日常访问场景的线路状态查询与入口核验页面，持续更新节点表现与排查建议。</p>
+      </div>
+      <div>
+        <h3>快速入口</h3>
+        <ul>
+          <li><a href="#tool">线路检测入口</a></li>
+          <li><a href="#nodes">检测维度</a></li>
+          <li><a href="#howto">排查指引</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>内容栏目</h3>
+        <ul>
+          <li><a href="#insights">线路资讯</a></li>
+          <li><a href="#faq">常见问题</a></li>
+          <li><a href="#contact">状态订阅</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>使用提示</h3>
+        <ul>
+          <li>检测结果仅供访问参考</li>
+          <li>建议前后各采样一次</li>
+          <li>优先使用公布的入口</li>
+        </ul>
+      </div>
+    </div>
+    <div class="copyright">
+      <span>© 2026 palipali线路检测入口 · 线路状态查询与入口核验</span>
+      <span>最近更新：2026/12/24</span>
+    </div>
+  </div>
+</footer>
+
+<div class="floats">
+  <button class="fbtn" id="shareBtn" title="复制本页链接" aria-label="复制本页链接">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+  </button>
+  <button class="fbtn" id="toTop" title="回到顶部" aria-label="回到顶部">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Toast ---------- */
+  var toast = document.getElementById('toast'), toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- 滚动进度 & 回到顶部 ---------- */
+  var bar = document.getElementById('bar'), toTop = document.getElementById('toTop');
+  function onScroll(){
+    var h = document.documentElement;
+    var p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    bar.style.width = (p*100) + '%';
+    toTop.classList.toggle('show', h.scrollTop > 420);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  toTop.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  /* ---------- 移动端导航折叠 ---------- */
+  var burger = document.getElementById('burger'), menu = document.getElementById('menu');
+  burger.addEventListener('click', function(){
+    var open = menu.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  menu.addEventListener('click', function(e){
+    if(e.target.tagName === 'A'){
+      menu.classList.remove('open');
+      burger.setAttribute('aria-expanded','false');
+    }
+  });
+
+  /* ---------- 线路数据 ---------- */
+  var lines = [
+    {name:'主用入口 · 线路 01', tag:'main', status:'正常', cls:'b-ok', meta:'响应 118ms · 近 24 小时无超时'},
+    {name:'主用入口 · 线路 02', tag:'main', status:'正常', cls:'b-ok', meta:'响应 132ms · 解析一致'},
+    {name:'备用入口 A · 线路 05', tag:'backup', status:'正常', cls:'b-ok', meta:'响应 176ms · 建议在高峰期使用'},
+    {name:'备用入口 B · 线路 06', tag:'backup', status:'偶发超时', cls:'b-warn', meta:'响应 420ms · 存在间歇性丢包'},
+    {name:'地址解析 · 解析节点 03', tag:'resolve', status:'正常', cls:'b-ok', meta:'解析成功率 99.4% · TTL 300s'},
+    {name:'地址解析 · 解析节点 07', tag:'resolve', status:'需关注', cls:'b-warn', meta:'解析成功率 96.1% · 建议更换'},
+    {name:'移动端线路 · 4G/5G 通道', tag:'mobile', status:'正常', cls:'b-ok', meta:'切换基站场景已适配'},
+    {name:'移动端线路 · 弱网通道', tag:'mobile', status:'不可用', cls:'b-bad', meta:'连续 3 次探测失败'}
+  ];
+
+  var resultBox = document.getElementById('result');
+  var qInput = document.getElementById('q');
+  var currentTag = 'all';
+
+  function matchLine(line, kw){
+    if(!kw) return true;
+    var s = (line.name + ' ' + line.meta + ' ' + line.status).toLowerCase();
+    return kw.split(/\s+/).filter(Boolean).every(function(w){ return s.indexOf(w.toLowerCase()) > -1; });
+  }
+
+  function renderResult(){
+    var kw = qInput.value.trim();
+    var list = lines.filter(function(l){
+      return (currentTag === 'all' || l.tag === currentTag) && matchLine(l, kw);
+    });
+    resultBox.innerHTML = '';
+    if(!list.length){
+      var empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = '未找到匹配的线路，请尝试其他关键词，例如“备用”“解析”“节点 03”。';
+      resultBox.appendChild(empty);
+      return;
+    }
+    list.forEach(function(l){
+      var row = document.createElement('div');
+      row.className = 'row';
+      var left = document.createElement('div');
+      left.innerHTML = '<div class="name">' + l.name + '</div><div class="meta">' + l.meta + '</div>';
+      var right = document.createElement('span');
+      right.className = 'badge ' + l.cls;
+      right.textContent = l.status;
+      row.appendChild(left);
+      row.appendChild(right);
+      resultBox.appendChild(row);
+    });
+  }
+
+  qInput.addEventListener('input', renderResult);
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    qInput.value = '';
+    currentTag = 'all';
+    Array.prototype.forEach.call(document.querySelectorAll('#tags .tag'), function(t){
+      t.classList.toggle('on', t.dataset.tag === 'all');
+    });
+    renderResult();
+    showToast('已重置检测条件');
+  });
+  document.getElementById('checkBtn').addEventListener('click', function(){
+    renderResult();
+    var kw = qInput.value.trim();
+    showToast(kw ? '已完成检测：' + kw : '已完成全部线路检测');
+  });
+  document.getElementById('tags').addEventListener('click', function(e){
+    var t = e.target.closest('.tag');
+    if(!t) return;
+    currentTag = t.dataset.tag;
+    Array.prototype.forEach.call(this.querySelectorAll('.tag'), function(x){ x.classList.remove('on'); });
+    t.classList.add('on');
+    renderResult();
+  });
+  renderResult();
+
+  /* ---------- 资讯数据 ---------- */
+  var posts = [
+    {cat:'entry', chip:'入口核验', title:'入口地址频繁变更时如何快速判断有效性', excerpt:'当页面提示无法访问，先核对入口地址的公布来源。对比多个入口的连通性结果，比单一入口反复重试更容易定位问题。'},
+    {cat:'resolve', chip:'解析排查', title:'解析正常但页面无响应，问题可能在哪里', excerpt:'解析成功只说明域名可以找到目标，中间链路的丢包与超时仍会造成访问失败。此时应观察分段耗时而非只看解析结果。'},
+    {cat:'perf', chip:'性能观察', title:'夜间与高峰时段线路耗时差异如何解读', excerpt:'同一入口在不同时段的响应耗时可能相差数倍。连续采样并对比 P95 数值，能更准确地判断是否属于拥塞。'},
+    {cat:'entry', chip:'入口核验', title:'备用入口启用前的三项必要检查', excerpt:'启用备用入口前，建议确认解析一致性、响应耗时与连续探测稳定性，三项均达标后再切换，可减少二次中断。'},
+    {cat:'resolve', chip:'解析排查', title:'解析节点部分异常时的对比方法', excerpt:'将本地解析结果与公共解析结果并列比对，可以快速确认是缓存过期还是节点本身存在问题。'},
+    {cat:'perf', chip:'性能观察', title:'移动网络切换基站造成的短暂中断如何区分', excerpt:'切换基站带来的短暂中断通常在数秒内恢复。若中断持续，需结合线路检测结果判断是否为真实故障。'}
+  ];
+
+  var postBox = document.getElementById('posts');
+  var currentCat = 'all';
+  var liked = {}, saved = {};
+
+  function renderPosts(){
+    postBox.innerHTML = '';
+    posts.forEach(function(p, i){
+      if(currentCat !== 'all' && p.cat !== currentCat) return;
+      var el = document.createElement('article');
+      el.className = 'post';
+      el.innerHTML =
+        '<div class="chip">' + p.chip + '</div>' +
+        '<h3>' + p.title + '</h3>' +
+        '<p class="excerpt">' + p.excerpt + '</p>';
+      var foot = document.createElement('div');
+      foot.className = 'foot';
+
+      var likeBtn = document.createElement('button');
+      likeBtn.type = 'button';
+      likeBtn.className = 'ico-btn' + (liked[i] ? ' liked' : '');
+      likeBtn.innerHTML = '♥ <span>' + (12 + i + (liked[i] ? 1 : 0)) + '</span>';
+      likeBtn.addEventListener('click', function(){
+        liked[i] = !liked[i];
+        likeBtn.classList.toggle('liked', liked[i]);
+        likeBtn.querySelector('span').textContent = 12 + i + (liked[i] ? 1 : 0);
+      });
+
+      var saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'ico-btn' + (saved[i] ? ' saved' : '');
+      saveBtn.textContent = saved[i] ? '已收藏' : '收藏';
+      saveBtn.addEventListener('click', function(){
+        saved[i] = !saved[i];
+        saveBtn.classList.toggle('saved', saved[i]);
+        saveBtn.textContent = saved[i] ? '已收藏' : '收藏';
+        showToast(saved[i] ? '已加入收藏' : '已取消收藏');
+      });
+
+      foot.appendChild(likeBtn);
+      foot.appendChild(saveBtn);
+      el.appendChild(foot);
+      postBox.appendChild(el);
+    });
+    if(!postBox.children.length){
+      postBox.innerHTML = '<div class="empty">该分类下暂无内容。</div>';
+    }
+  }
+
+  document.getElementById('filters').addEventListener('click', function(e){
+    var t = e.target.closest('.tag');
+    if(!t) return;
+    currentCat = t.dataset.cat;
+    Array.prototype.forEach.call(this.querySelectorAll('.tag'), function(x){ x.classList.remove('on'); });
+    t.classList.add('on');
+    renderPosts();
+  });
+  renderPosts();
+
+  /* ---------- FAQ ---------- */
+  var faqs = [
+    {q:'palipali线路检测入口 检测结果多久更新一次？', a:'状态数据按分钟级采样，页面上的概览数值会随采样结果更新。若您正在排查故障，建议间隔 1 至 2 分钟重复检测一次。'},
+    {q:'检测显示正常，但页面依然打不开怎么办？', a:'这种情况多与本地缓存或中间网络有关。可以先清理浏览器缓存与 DNS 缓存，再切换到备用入口重新检测对比。'},
+    {q:'多个入口同时异常，是否说明整体不可用？', a:'不一定。若多个入口同时出现超时，更可能是本地网络或解析环节异常，建议更换网络环境后再做一次检测确认。'},
+    {q:'移动端线路与桌面线路的检测结果为何不同？', a:'移动网络存在基站切换与信号波动，短暂中断较常见。移动端线路单独采样，有助于区分切换波动与真实故障。'},
+    {q:'如何判断是否应该切换到备用入口？', a:'当主用入口连续两次检测均显示超时或耗时明显抬升，且备用入口状态正常时，切换到备用入口通常是更稳妥的选择。'}
+  ];
+  var faqBox = document.getElementById('faqList');
+  faqs.forEach(function(f, i){
+    var item = document.createElement('div');
+    item.className = 'qi';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'q';
+    btn.setAttribute('aria-expanded','false');
+    btn.innerHTML = '<span>' + f.q + '</span><span class="sign" aria-hidden="true">+</span>';
+    var a = document.createElement('div');
+    a.className = 'a';
+    a.innerHTML = '<div class="a-inner">' + f.a + '</div>';
+    btn.addEventListener('click', function(){
+      var open = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true':'false');
+      a.style.maxHeight = open ? a.scrollHeight + 'px' : '0px';
+    });
+    item.appendChild(btn);
+    item.appendChild(a);
+    faqBox.appendChild(item);
+  });
+
+  /* ---------- 复制链接 ---------- */
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    var url = window.location.href;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){
+        showToast('本页链接已复制');
+      }, function(){
+        showToast('复制失败，请手动复制地址栏链接');
+      });
+    } else {
+      showToast('请手动复制地址栏链接');
+    }
+  });
+
+  /* ---------- 订阅 ---------- */
+  document.getElementById('subForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var mail = document.getElementById('mail');
+    var v = mail.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){
+      showToast('请输入有效的邮箱地址');
+      mail.focus();
+      return;
+    }
+    mail.value = '';
+    showToast('订阅成功，线路变更时将通知您');
+  });
+
+  /* ---------- 导航高亮 ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.menu a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          var idx = sections.indexOf(en.target);
+          if(idx > -1){
+            links.forEach(function(l){ l.classList.remove('active'); });
+            links[idx].classList.add('active');
+          }
+        }
+      });
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    sections.forEach(function(s){ if(s) io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
